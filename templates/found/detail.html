@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4">
+    <div class="row g-4">
+        <div class="col-12 col-md-5">
+            <div class="card p-2 bg-white border shadow-sm">
+                <img src="{{ report.photo.url }}" class="img-fluid rounded w-100" style="max-height: 450px; object-fit: cover;" alt="Found Person Target Picture">
+                <div class="card-body px-1">
+                    <div class="d-flex justify-content-between text-muted small mb-3">
+                        <span>👁️ Views: {{ report.views_count }}</span>
+                        <span>🗓️ Logged: {{ report.created_at|date:"d M Y" }}</span>
+                    </div>
+                    <div class="d-grid gap-2 mb-2">
+                        <a href="https://api.whatsapp.com/send?text=URGENT HELP NEEDED: Found Unidentified Person (Ref: {{ report.reference_number }}). Currently at {{ report.current_location }} in {{ report.county }} county. View info here: {{ request.build_absolute_uri }}" 
+                           target="_blank" class="btn btn-success">
+                           Share via WhatsApp
+                        </a>
+                        <a href="{% url 'found:abuse_found' report.id %}" class="btn btn-outline-danger btn-sm">⚠️ Flag Content Inappropriate</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-7">
+            <div class="p-4 bg-white border rounded shadow-sm">
+                <span class="badge bg-success fs-6 mb-2">Ref: {{ report.reference_number }}</span>
+                <h1 class="fw-bold text-dark">Found Profile Information</h1>
+                <hr>
+                
+                <table class="table table-striped table-sm small">
+                    <tr><th>Estimated Age Context:</th><td>{{ report.estimated_age|default:"Unknown/Unspecified" }}</td></tr>
+                    <tr><th>Gender Target:</th><td>{{ report.gender }}</td></tr>
+                    <tr><th>Geographic Found Spot:</th><td>{{ report.found_location }}</td></tr>
+                    <tr><th>County Location:</th><td><strong>{{ report.county }} County</strong></td></tr>
+                    <tr><th>Date Traced:</th><td>{{ report.date_found }}</td></tr>
+                    <tr><th>Current Safe Housing Facility:</th><td><mark class="px-2 bg-warning bg-opacity-25">{{ report.current_location }}</mark></td></tr>
+                </table>
+
+                <h5 class="fw-bold mt-3">Full Scenario Feature Description:</h5>
+                <p class="bg-light p-2 rounded text-secondary">{{ report.description }}</p>
+                <div class="mt-4 p-3 bg-success bg-opacity-10 border border-success rounded">
+                    <h5 class="fw-bold text-dark">Tracer Submitter Contact:</h5>
+                    <p class="m-0 mb-1">📞 Phone: <a href="tel:{{ report.contact_phone }}" class="fw-bold">{{ report.contact_phone }}</a></p>
+                    <p class="m-0">✉️ Email: <a href="mailto:{{ report.contact_email }}">{{ report.contact_email }}</a></p>
+                </div>
+                 <!-- Case Activity / Leads Comments Stream -->
+                <div class="comments-section my-4 p-3 border rounded bg-light">
+                    <h3 class="mb-3 text-dark">Recent Case Updates & Community Leads</h3>
+
+                    {% if leads %}
+                        <div class="list-group">
+                            {% for lead in leads %}
+                                <div class="list-group-item list-group-item-action flex-column align-items-start mb-2 shadow-sm rounded">
+                                    <div class="d-flex w-100 justify-content-between border-bottom pb-1 mb-2">
+                                        <strong class="text-primary"><i class="bi bi-person-fill"></i> {{ lead.informant_name }}</strong>
+                                        <small class="text-muted">{{ lead.created_at|date:"d M Y, H:i" }}</small>
+                                    </div>
+                                    <p class="mb-2 text-secondary" style="white-space: pre-line;">{{ lead.information_details }}</p>
+                                    <small class="text-muted d-block mt-1">
+                                        <i class="bi bi-telephone"></i> Contact Verified: {{ lead.informant_phone|slice:":4" }}XXXXXX
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            No public leads or updates have been commented on this folder yet. If you have any trace context, use the form below to report.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

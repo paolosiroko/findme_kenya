@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="bg-slate-50/50 min-h-screen pb-16">
+    <div class="border-b border-slate-200/60 bg-white px-4 lg:px-12 py-3.5">
+        <div class="max-w-3xl mx-auto flex items-center gap-2 text-xs font-medium text-slate-400">
+            <a href="{% url 'core:home' %}" class="hover:text-primary transition-colors">Home</a>
+            <span>/</span>
+            <a href="{% url 'missing:search_portal' %}" class="hover:text-primary transition-colors">Missing Directory</a>
+            <span>/</span>
+            <span class="text-slate-800 font-semibold">New Profile Form</span>
+        </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 mt-10">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+
+            <div class="bg-slate-900 px-6 py-8 sm:px-8 text-slate-100 space-y-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-extrabold uppercase bg-rose-600 tracking-wider">
+                    Core Operations
+                </span>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight">Report Missing Person</h1>
+                <p class="text-xs text-slate-400 max-w-xl leading-relaxed">
+                    Please provide accurate regional markers and distinct identifying visual descriptions to optimize national tracing networks.
+                </p>
+            </div>
+
+            {% if form.errors %}
+            <div class="p-6 bg-rose-50 border-b border-rose-100 text-xs font-semibold text-rose-700 space-y-1">
+                <p class="font-bold uppercase tracking-wide">Please correct the highlighted errors below:</p>
+                <ul class="list-disc list-inside font-normal text-rose-600/90 space-y-0.5">
+                    {% for field, errors in form.errors.items %}
+                        <li><strong>{{ field|title }}:</strong> {{ errors|striptags }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 space-y-6">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+
+                    <div class="form-control w-full sm:col-span-2">
+                        <label class="label py-1">
+                            <span class="label-text font-bold text-xs text-slate-600">Full Legal Name <span class="text-rose-500">*</span></span>
+                        </label>
+                        <input type="text" name="full_name" required value="{{ form.full_name.value|default:'' }}"
+                               placeholder="e.g., Jane Wanjiku Kamau"
+                               class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full h-10 min-h-[2.5rem]" />
+                    </div>
+
+                    <div class="form-control w-full">
+                        <label class="label py-1">
+                            <span class="label-text font-bold text-xs text-slate-600">Age (Years) <span class="text-rose-500">*</span></span>
+                        </label>
+                        <input type="number" name="age" required min="0" max="120" value="{{ form.age.value|default:'' }}"
+                               placeholder="e.g., 4"
+                               class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full h-10 min-h-[2.5rem]" />
+                    </div>
+
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                    <div class="form-control w-full">
+                        <label class="label py-1">
+                            <span class="label-text font-bold text-xs text-slate-600">Biological Gender <span class="text-rose-500">*</span></span>
+                        </label>
+                        <select name="gender" required class="select select-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full h-10 min-h-[2.5rem]">
+                            <option value="" disabled selected>Select gender configuration</option>
+                            <option value="M" {% if form.gender.value == 'M' %}selected{% endif %}>Male</option>
+                            <option value="F" {% if form.gender.value == 'F' %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+
+                    <div class="form-control w-full">
+                        <label class="label py-1">
+                            <span class="label-text font-bold text-xs text-slate-600">Incident Timeline Date <span class="text-rose-500">*</span></span>
+                        </label>
+                        <input type="date" name="date_missing" required value="{{ form.date_missing.value|default:'' }}"
+                               class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full h-10 min-h-[2.5rem]" />
+                    </div>
+
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-slate-100 pt-4">
+
+                    <div class="form-control w-full">
+                        <label class="label py-1">
+                            <span class="label-text font-bold text-xs text-slate-600">Primary Regional County <span class="text-rose-500">*</span></span>
+                        </label>
+                        <select name="county" required class="select select-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full h-10 min-h-[2.5rem]">
+                            <option value="" disabled selected>Choose location county zone</option>
+                            <option value="Nairobi" {% if form.county.value == 'Nairobi' %}selected{% endif %}>Nairobi</option>
+                            <option value="Kajiado" {% if form.county.value == 'Kajiado' %}selected{% endif %}>Kajiado</option>
+                            <option value="Kiambu" {% if form.county.value == 'Kiambu' %}selected{% endif %}>Kiambu</option>
+                            <option value="Mombasa" {% if form.county.value == 'Mombasa' %}selected{% endif %}>Mombasa</option>
+                            <option value="Nakuru" {% if form.county.value == 'Nakuru' %}selected{% endif %}>Nakuru</option>
+                            </select>
+                    </div>
+
+                    <div class="form-control w-full">
+                        <label class="label py-1">
+                            <span class="label-text font-bold text-xs text-slate-600">Specific Last Seen Location Landmark <span class="text-rose-500">*</span></span>
+                        </label>
+                        <input type="text" name="last_seen_location" required value="{{ form.last_seen_location.value|default:'' }}"
+                               placeholder="e.g., Tassia next to Summit Hospital"
+                               class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full h-10 min-h-[2.5rem]" />
+                    </div>
+
+                </div>
+
+                <div class="form-control w-full border-t border-slate-100 pt-4">
+                    <label class="label py-1">
+                        <span class="label-text font-bold text-xs text-slate-600">Recent Portrait Identification Photograph <span class="text-rose-500">*</span></span>
+                    </label>
+                    <div class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center gap-2 text-center transition-all hover:bg-slate-100/60">
+                        <input type="file" name="photo" accept="image/*" class="file-input file-input-bordered file-input-primary file-input-sm rounded-lg max-w-xs text-xs font-semibold bg-white" />
+                        <span class="text-[10px] text-slate-400 font-medium tracking-wide">Supported formats: JPEG, PNG assets. Ensure visage clarity.</span>
+                    </div>
+                </div>
+
+                <div class="form-control w-full border-t border-slate-100 pt-4">
+                    <label class="label py-1">
+                        <span class="label-text font-bold text-xs text-slate-600">Detailed Clothing and Physical Appearance Description</span>
+                    </label>
+                    <textarea name="clothing_description" rows="4"
+                              placeholder="e.g., Wore a maroon knit winter cap, a bright red school uniform sweater with a white collar dress blouse, and a red-and-grey checkered school kilt skirt. White athletic crew socks and clean black uniform flats leather shoes."
+                              class="textarea textarea-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full leading-relaxed">{{ form.clothing_description.value|default:'' }}</textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <a href="{% url 'missing:search_portal' %}" class="btn btn-ghost border border-slate-200 rounded-xl text-xs font-bold text-slate-600 tracking-wide px-5 h-10 min-h-[2.5rem]">
+                        Cancel & Return
+                    </a>
+                    <button type="submit" class="btn btn-primary rounded-xl text-xs font-bold uppercase tracking-wider text-white shadow-xs px-6 h-10 min-h-[2.5rem] transition-all hover:scale-[1.01]">
+                        Register Registry Profile
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

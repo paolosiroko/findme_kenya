@@ -1,0 +1,61 @@
+<!-- Grid Component Container Loop -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for case in cases %}
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs transition-all hover:border-slate-300 flex flex-col group">
+
+        <!-- Top Image Section with Reference ID Badge -->
+        <div class="aspect-[4/3] bg-slate-100 w-full relative overflow-hidden border-b border-slate-100">
+            {% if case.photo %}
+                <img src="{{ case.photo.url }}" alt="{{ case.full_name }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+            {% else %}
+                <div class="w-full h-full flex flex-col items-center justify-center font-mono text-[10px] text-slate-400 gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-slate-300"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                    <span>NO PICTURE ASSET</span>
+                </div>
+            {% endif %}
+
+            <div class="absolute top-3 left-3">
+                <span class="bg-slate-950/80 backdrop-blur-xs text-[9px] font-mono font-bold text-white px-2 py-0.5 rounded-md shadow-xs">
+                    {{ case.reference_number }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Meta Text Details Segment -->
+        <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+            <div class="space-y-1.5">
+                <h3 class="text-base font-black text-slate-900 tracking-tight group-hover:text-primary transition-colors">
+                    {{ case.full_name }}
+                </h3>
+
+                <div class="flex items-center gap-1 text-xs text-slate-400 font-medium">
+                    <span>📍 Location:</span>
+                    <span class="text-slate-700 font-bold">{{ case.county }}{% if case.last_seen_location %}, {{ case.last_seen_location }}{% endif %}</span>
+                </div>
+            </div>
+
+            <!-- Bottom Row Vector Specifications -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div class="flex items-center gap-1">
+                    🚨 <span class="text-rose-600">{{ case.status|default:"Active Tracing" }}</span>
+                </div>
+                <div class="bg-slate-50 px-2 py-1 rounded-md border border-slate-100 text-slate-700 font-extrabold">
+                    Age: {{ case.age|default:"--" }} Yrs
+                </div>
+            </div>
+        </div>
+
+        <!-- Lower Deep-Link Click Anchor -->
+        <div class="px-5 pb-4">
+            <a href="{% url 'missing:missing_detail' pk=case.pk %}" class="btn btn-ghost btn-sm bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold rounded-xl w-full text-xs transition-colors">
+                Open Full Case Profile
+            </a>
+        </div>
+
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 bg-white border border-slate-200 rounded-2xl text-slate-400 text-xs font-medium">
+        No trace items registered within system filters.
+    </div>
+    {% endfor %}
+</div>

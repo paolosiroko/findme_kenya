@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindMe Kenya - Community Tracing Desk</title>
+    <!-- Tailwind + DaisyUI via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5c53ff',
+                    },
+                    boxShadow: {
+                        '2xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        'xs': '0 1px 4px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50/30 text-slate-900 antialiased font-sans min-h-screen flex flex-col">
+
+    <!-- Global Top Navigation Header Bar -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-50 transition-all">
+        <div class="max-w-6xl mx-auto px-4 lg:px-12 h-16 flex items-center justify-between">
+
+            <!-- Brand Logo Left Anchor Space -->
+            <a href="{% url 'core:home' %}" class="flex items-center gap-2 group">
+                <span class="text-base font-black tracking-tight text-slate-900">FindMe <span class="text-primary font-bold">Kenya</span></span>
+            </a>
+
+            <!-- Right Side Utility Navigation Actions -->
+            <div class="flex items-center gap-4">
+                <a href="{% url 'missing:search_portal' %}" class="text-xs font-bold text-slate-500 hover:text-primary hidden sm:inline-block transition-colors">
+                    Search Active Folders
+                </a>
+
+                <!-- Theme Toggle / Optional Icon -->
+                <button class="btn btn-ghost btn-circle btn-sm text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" /></svg>
+                </button>
+
+                <!-- DYNAMIC AUTHENTICATION SECTION -->
+                {% if user.is_authenticated %}
+                    <div class="flex items-center gap-4">
+                        <a href="{% url 'missing:search_portal' %}" class="text-xs font-bold text-slate-600 hover:text-primary transition-colors hidden sm:inline-block">
+                            Search Active Folders
+                        </a>
+
+                        <button class="btn btn-ghost btn-circle btn-sm text-slate-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" /></svg>
+                        </button>
+
+                        <div class="dropdown dropdown-end">
+                            <div tabindex="0" role="button" class="btn btn-ghost btn-circle bg-slate-100 border border-slate-200/60 text-xs font-black text-slate-700 tracking-tight hover:bg-slate-200 uppercase transition-colors">
+                                {{ user.username|slice:":2"|default:"AD" }}
+                            </div>
+
+                            <ul tabindex="0" class="dropdown-content z-50 mt-3 p-2 shadow-xl border border-slate-200 bg-white rounded-2xl w-56 text-xs text-slate-600 font-medium space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                                <li class="px-3 py-2 border-b border-slate-100 text-[11px] text-slate-400 font-semibold tracking-wide uppercase">
+                                    Session: @{{ user.username }}
+                                </li>
+
+                                <li>
+                                    <a href="{% url 'accounts:dashboard' %}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-colors font-bold text-slate-800">
+                                        <span>📊</span> Case Center Dashboard
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{% url 'missing:create_missing' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors">
+                                        <span>📝</span> Log Missing Person
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{% url 'found:create_found' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors">
+                                        <span>🟢</span> Log Found Person
+                                    </a>
+                                </li>
+
+                                <div class="border-t border-slate-100 my-1"></div>
+
+                                <li>
+                                    <form action="{% url 'accounts:logout' %}" method="POST" class="w-full">
+                                        {% csrf_token %}
+                                        <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left rounded-xl hover:bg-rose-50 text-rose-600 font-bold transition-colors">
+                                            <span>logout</span> Security Session Exit
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="flex items-center gap-3">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm text-xs font-bold text-slate-600 rounded-xl px-4">
+                            Log In
+                        </a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm text-xs font-bold rounded-xl text-white px-5 tracking-wide shadow-2xs">
+                            Explore Portal
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Master Template Ingestion Block -->
+    <main class="flex-grow">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Global Lightweight Footer Component -->
+    <footer class="bg-white border-t border-slate-200/60 py-6 text-center text-[11px] text-slate-400 font-medium tracking-wide">
+        &copy; 2026 FindMe Kenya Desk Network. All Rights Reserved safely.
+    </footer>
+
+</body>
+</html>

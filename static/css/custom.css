@@ -1,0 +1,31 @@
+:root {
+    --bs-primary: #0D6EFD;
+    --bs-success: #198754;
+    --bs-danger: #DC3545;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.sticky-top {
+    box-shadow: 0 2px 4px rgba(0,0,0,.08);
+}
+
+/* Optimize low bandwidth visual elements */
+img {
+    content-visibility: auto;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    border-radius: 8px;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a4ebd 100%);
+    color: white;
+    padding: 3.5rem 1rem;
+}

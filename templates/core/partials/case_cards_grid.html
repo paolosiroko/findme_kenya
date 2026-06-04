@@ -1,0 +1,52 @@
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    {% for case in cases %}
+    <div class="bg-base-100 border border-base-200 rounded-xl overflow-hidden hover:shadow-soft transition-all duration-300 flex flex-col h-full group">
+
+        <div class="relative aspect-[4/3] bg-base-200 overflow-hidden">
+            {% if case.photo %}
+                <img src="{{ case.photo.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Face Identification Profile - {{ case.full_name }}" />
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center text-xs text-base-content/30 bg-base-300">No Image Asset Located</div>
+            {% endif %}
+
+            <div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+                <span class="badge badge-neutral text-[9px] font-mono font-bold tracking-tight bg-slate-950/80 text-white backdrop-blur-xs border-none">
+                    {{ case.reference_number }}
+                </span>
+                {% if case.verification_tier != 'NONE' %}
+                <span class="badge badge-primary text-[8px] font-extrabold uppercase px-1.5 py-0.5 border-none shadow-sm">
+                    🛡️ Verified
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="p-4 flex flex-col flex-grow">
+            <h4 class="text-base font-bold tracking-tight text-base-content group-hover:text-primary transition-colors line-clamp-1 mb-0.5">
+                {{ case.full_name }}
+            </h4>
+            <p class="text-[11px] font-semibold text-base-content/50 mb-2">
+                📍 Location: <span class="text-base-content/80">{{ case.location_details }}</span>
+            </p>
+            <p class="text-xs text-base-content/60 font-normal line-clamp-2 leading-relaxed mb-4">
+                {{ case.description }}
+            </p>
+
+            <div class="mt-auto pt-3 border-t border-base-200 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-base-content/40">
+                <span>📅 {{ case.last_seen_date|date:"d M Y" }}</span>
+                <span>Age: {{ case.exact_age }} Yrs</span>
+            </div>
+        </div>
+
+        <div class="p-3 bg-base-200/40 border-t border-base-200 text-center">
+            <a href="{% url 'missing_detail' case.id %}" class="btn btn-ghost btn-xs font-bold text-neutral hover:bg-base-300 rounded-lg w-full text-xs">
+                Open Full Case Dossier
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full bg-base-200/30 rounded-xl p-12 text-center border-2 border-dashed border-base-300">
+        <p class="text-xs text-base-content/40 font-medium">No matching active tracking records discovered within current bounds.</p>
+    </div>
+    {% endfor %}
+</div>

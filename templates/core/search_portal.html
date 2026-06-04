@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mx-auto px-4 lg:px-12 py-10 max-w-6xl">
+    <div class="flex flex-col lg:flex-row gap-8">
+        
+        <div class="w-full lg:w-1/4 bg-base-100 p-5 rounded-xl border border-base-200 shadow-soft h-fit sticky top-20">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-base-content/40 mb-4">Refinement Scope</h4>
+            
+            <form id="filter-form" 
+                  hx-get="{% url 'search_portal' %}" 
+                  hx-target="#grid-insertion-shell" 
+                  hx-trigger="keyup from:input delay:350ms, change from:select"
+                  class="space-y-4">
+                
+                <div class="form-control w-full">
+                    <label class="label py-1"><span class="label-text font-bold text-xs text-base-content/60">Profile Identity Name</span></label>
+                    <input type="text" name="name" placeholder="Type name metrics..." class="input input-bordered rounded-lg input-sm w-full text-xs" />
+                </div>
+
+                <div class="form-control w-full">
+                    <label class="label py-1"><span class="label-text font-bold text-xs text-base-content/60">Target Jurisdiction County</span></label>
+                    <select name="county" class="select select-bordered select-sm rounded-lg w-full text-xs">
+                        <option value="">All 47 Counties</option>
+                        <option value="Nairobi">Nairobi</option>
+                        <option value="Kiambu">Kiambu</option>
+                        <option value="Mombasa">Mombasa</option>
+                        <option value="Nakuru">Nakuru</option>
+                    </select>
+                </div>
+
+                <div class="form-control w-full">
+                    <label class="label py-1"><span class="label-text font-bold text-xs text-base-content/60">Gender Parameter</span></label>
+                    <select name="gender" class="select select-bordered select-sm rounded-lg w-full text-xs">
+                        <option value="">All Genders</option>
+                        <option value="M">Male Frame</option>
+                        <option value="F">Female Frame</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="w-full lg:w-3/4">
+            <div class="mb-4">
+                <h2 class="text-xl font-black tracking-tight">Active Search Directory Index</h2>
+                <p class="text-xs text-base-content/50">Asynchronous matching updates triggered instantly on field value selection changes</p>
+            </div>
+
+            <div id="grid-insertion-shell" class="transition-all duration-200">
+                {% include 'core/partials/case_cards_grid.html' %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="bg-slate-50/50 min-h-screen pb-16">
+    <!-- Breadcrumb -->
+    <div class="border-b border-slate-200/60 bg-white px-4 lg:px-12 py-3.5">
+        <div class="max-w-6xl mx-auto flex items-center gap-2 text-xs font-medium text-slate-400">
+            <a href="{% url 'core:home' %}" class="hover:text-primary transition-colors">Home</a>
+            <span>/</span>
+            <a href="{% url 'found:found_directory' %}" class="hover:text-primary transition-colors">Found Registry</a>
+            <span>/</span>
+            <span class="text-slate-800 font-semibold">{{ report.full_name|default:"Unidentified Individual" }}</span>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 lg:px-12 py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Left Side Column -->
+            <div class="lg:col-span-4 space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+                    <div class="aspect-[4/5] bg-slate-100 rounded-xl overflow-hidden relative border border-slate-100">
+                        {% if report.photo %}
+                            <img src="{{ report.photo.url }}" class="w-full h-full object-cover" alt="Portrait - {{ report.full_name }}" />
+                        {% else %}
+                            <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2 font-mono text-xs">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-slate-300"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                                <span>NO IMAGE RECORDED</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="absolute top-3 left-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-600 text-white backdrop-blur-xs tracking-tight shadow-xs">
+                                {{ report.reference_number }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safe Registry Dynamic Notification Box -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-2">
+                    <h5 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Recognize this person?</h5>
+                    <p class="text-[11px] text-emerald-700/90 leading-relaxed font-medium">This individual is currently under protective custody/shelter care. Help us reconnect them with family.</p>
+                </div>
+
+                <div class="text-right px-2 text-[11px] text-slate-400 font-medium">
+                    👁️ {{ report.views_count }} views
+                </div>
+            </div>
+
+            <!-- Right Side Column -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Main Header Info -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2 py-0.5 text-[9px] font-extrabold uppercase bg-emerald-600 text-white rounded-sm tracking-wide">FOUND INDIVIDUAL</span>
+                        {% if report.status == 'Verified' %}
+                        <span class="inline-flex items-center px-2 py-0.5 text-[9px] font-extrabold uppercase bg-sky-500 text-white rounded-sm tracking-wide">🛡️ VERIFIED ENTRY</span>
+                        {% endif %}
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ report.full_name|default:"Name Unverified / Unknown" }}</h1>
+
+                    <div class="flex items-center gap-1 text-xs font-semibold text-slate-400">
+                        <span>📍 Located Area Bounds:</span>
+                        <span class="text-slate-700 font-bold">{% if report.county %}{{ report.county }} County{% else %}Not Specified{% endif %}</span>
+                        {% if report.location_details %}
+                        <span class="text-slate-300 font-normal">|</span>
+                        <span class="text-slate-500 font-medium">{{ report.location_details }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Core Information Grid -->
+                <div class="grid grid-cols-3 gap-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-xs text-center">
+                    <div class="space-y-0.5 border-r border-slate-100">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Estimated Age</span>
+                        <span class="text-sm sm:text-base font-extrabold text-slate-800">{{ report.exact_age|default:"--" }} Yrs</span>
+                    </div>
+                    <div class="space-y-0.5 border-r border-slate-100">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Gender</span>
+                        <span class="text-sm sm:text-base font-extrabold text-slate-800">{% if report.gender == 'M' %}Male{% elif report.gender == 'F' %}Female{% else %}Not Defined{% endif %}</span>
+                    </div>
+                    <div class="space-y-0.5">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Date Located</span>
+                        <span class="text-sm sm:text-base font-extrabold text-slate-800">{{ report.last_seen_date|date:"d M Y" }}</span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">Physical Description & Safety Notes</h4>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal whitespace-pre-line">
+                        {{ report.description|default:"No baseline narrative details recorded regarding recovery status yet." }}
+                    </p>
+                </div>
+
+                <!-- Internal Message Lead Tracker Panel -->
+                {% if user.is_authenticated and leads %}
+                <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 shadow-xs space-y-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 flex items-center justify-between">
+                        <span>📥 Family Matching / Identification Claims ({{ leads.count }})</span>
+                        <span class="text-[10px] bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-sm font-mono font-bold animate-pulse">INTERNAL LOGS</span>
+                    </h4>
+                    <div class="space-y-3 max-h-60 overflow-y-auto pr-2">
+                        {% for lead in leads %}
+                        <div class="bg-slate-800 rounded-xl p-3 text-xs space-y-1.5 border border-slate-700/50">
+                            <div class="flex justify-between items-center text-[10px] text-slate-400">
+                                <span class="font-bold text-slate-300">{{ lead.name|default:"Anonymous Caller" }} ({{ lead.phone|default:"No Contact Info" }})</span>
+                                <span class="font-mono">{{ lead.created_at|date:"d M Y H:i" }}</span>
+                            </div>
+                            <p class="text-slate-200 font-light leading-relaxed">{{ lead.details }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Claim/Identification Tip Form -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 tracking-tight">Submit Identification Claim Info</h4>
+                        <p class="text-xs text-slate-400">If you believe this matches your missing relative, submit contact info securely below.</p>
+                    </div>
+
+                    <form action="{% url 'core:submit_lead' %}" method="POST" class="space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="case_reference" value="{{ report.reference_number }}" />
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="form-control w-full">
+                                <label class="label py-1"><span class="label-text font-bold text-xs text-slate-500">Your Full Name</span></label>
+                                <input type="text" name="name" required placeholder="John Doe" class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full" />
+                            </div>
+                            <div class="form-control w-full">
+                                <label class="label py-1"><span class="label-text font-bold text-xs text-slate-500">Contact Phone</span></label>
+                                <input type="tel" name="phone" required placeholder="+254..." class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full" />
+                            </div>
+                        </div>
+
+                        <div class="form-control w-full">
+                            <label class="label py-1"><span class="label-text font-bold text-xs text-slate-500">Your Relationship or Verification Evidence Detail</span></label>
+                            <textarea name="details" rows="3" required placeholder="Explain your relation to this profile or provide specific home verification information..." class="textarea textarea-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full leading-relaxed"></textarea>
+                        </div>
+
+                        <div class="flex justify-end pt-1">
+                            <button type="submit" class="btn btn-success rounded-xl px-6 text-xs font-bold uppercase tracking-wider text-white shadow-xs">Transmit Verification Info</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Related Cases Section -->
+                {% if related_cases %}
+                <div class="space-y-3 pt-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Other Found Individuals in {{ report.county }} County</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {% for related in related_cases %}
+                        <a href="{% url 'found:found_detail' pk=related.pk %}" class="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center gap-3 hover:border-slate-300 transition-all shadow-2xs group">
+                            <div class="w-12 h-12 rounded-lg bg-slate-100 overflow-hidden shrink-0">
+                                {% if related.photo %}
+                                <img src="{{ related.photo.url }}" class="w-full h-full object-cover" />
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-[10px] text-slate-300 font-mono">??</div>
+                                {% endif %}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-800 group-hover:text-emerald-600 truncate transition-colors">{{ related.full_name|default:"Unidentified Individual" }}</div>
+                                <div class="text-[10px] text-slate-400 font-medium truncate">Found {{ related.last_seen_date|date:"d M Y" }}</div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

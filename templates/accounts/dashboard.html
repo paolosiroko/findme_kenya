@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="bg-slate-50/50 min-h-screen pb-16">
+    <div class="border-b border-slate-200/60 bg-white px-4 lg:px-12 py-5">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-400">
+                    <a href="{% url 'core:home' %}" class="hover:text-primary transition-colors">Home</a>
+                    <span>/</span>
+                    <span class="text-slate-800 font-bold">Operational Workspace</span>
+                </div>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">My Case Center Dashboard</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{% url 'missing:create_missing' %}" class="btn btn-sm bg-amber-400 hover:bg-amber-500 border-none text-slate-950 font-black tracking-wide rounded-xl px-4 h-9 min-h-[2.25rem]">
+                    ✨ New Missing Report
+                </a>
+                <a href="{% url 'found:create_found' %}" class="btn btn-sm bg-emerald-500 hover:bg-emerald-600 border-none text-white font-extrabold tracking-wide rounded-xl px-4 h-9 min-h-[2.25rem]">
+                    🟢 New Found Record
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 lg:px-12 py-10 space-y-12">
+
+        <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <div class="space-y-0.5">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">My Missing Reports Logs</h2>
+                    <p class="text-[11px] text-slate-500">Profiles you have registered onto the active tracing registry.</p>
+                </div>
+                <span class="bg-slate-100 text-slate-700 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md">
+                    Count: {{ missing_reports.count|default:"0" }}
+                </span>
+            </div>
+
+            {% if missing_reports %}
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+                <div class="overflow-x-auto">
+                    <table class="table table-xs sm:table-sm w-full text-left border-collapse">
+                        <thead>
+                            <br>
+                            <tr class="bg-slate-900 text-slate-200 uppercase font-mono font-bold text-[10px] tracking-wider border-b border-slate-800">
+                                <th class="py-3 px-4">Ref ID</th>
+                                <th class="py-3 px-4">Subject Name</th>
+                                <th class="py-3 px-4">County Core</th>
+                                <th class="py-3 px-4">Status Tracker</th>
+                                <th class="py-3 px-4 text-right">Actions Control</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs text-slate-600 font-medium">
+                            {% for case in missing_reports %}
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">{{ case.reference_number }}</td>
+                                <td class="py-3.5 px-4 font-black text-slate-800">{{ case.full_name }}</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-500">📍 {{ case.county }}</td>
+                                <td class="py-3.5 px-4">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 border border-rose-200 text-rose-700 uppercase tracking-wide">
+                                        {{ case.status|default:"Active Trace" }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <a href="{% url 'missing:missing_detail' pk=case.pk %}" class="btn btn-ghost btn-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg font-bold text-slate-700 tracking-wide px-3">
+                                        Open Profile
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-12 px-4 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 font-bold text-lg">📁</div>
+                <p class="text-xs font-bold text-slate-700">You have not logged any Missing reports yet.</p>
+                <p class="text-[11px] text-slate-400 max-w-xs mx-auto leading-relaxed">Any emergency tracer cases you submit across the 47 counties will be systematically tracked right here.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <div class="space-y-0.5">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">My Found / Unidentified Cases Records</h2>
+                    <p class="text-[11px] text-slate-500">Individuals found or placed in safety facilities that you registered.</p>
+                </div>
+                <span class="bg-slate-100 text-slate-700 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md">
+                    Count: {{ found_cases.count|default:"0" }}
+                </span>
+            </div>
+
+            {% if found_cases %}
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+                <div class="overflow-x-auto">
+                    <table class="table table-xs sm:table-sm w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-slate-200 uppercase font-mono font-bold text-[10px] tracking-wider border-b border-slate-800">
+                                <th class="py-3 px-4">Ref ID</th>
+                                <th class="py-3 px-4">Location Found</th>
+                                <th class="py-3 px-4">County</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Actions Control</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs text-slate-600 font-medium">
+                            {% for case in found_cases %}
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">{{ case.reference_number|default:case.id }}</td>
+                                <td class="py-3.5 px-4 font-black text-slate-800">{{ case.current_location|default:case.full_name }}</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-500">📍 {{ case.county }}</td>
+                                <td class="py-3.5 px-4">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 uppercase tracking-wide">
+                                        {{ case.status|default:"In Safe Custody" }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <a href="#" class="btn btn-ghost btn-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg font-bold text-slate-700 tracking-wide px-3">
+                                        Open Profile
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-12 px-4 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 font-bold text-lg">🤝</div>
+                <p class="text-xs font-bold text-slate-700">You have not logged any Found cases yet.</p>
+                <p class="text-[11px] text-slate-400 max-w-xs mx-auto leading-relaxed">When you spot or recover an unidentified person and record them, their status logs update right here.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<footer class="text-center py-6 border-t border-slate-200 bg-white text-[11px] font-semibold text-slate-400 tracking-wide">
+    © 2026 FindMe Kenya Desk Network. All Rights Reserved safely.
+</footer>
+
+{% endblock %}

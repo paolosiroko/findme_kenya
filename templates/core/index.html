@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Dynamic System Statistics Dashboard Section -->
+<div class="bg-slate-50 border-b border-slate-200/60 py-12 px-4 lg:px-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+            <h1 class="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Report Missing & Found Persons in Kenya</h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">A unified community tracing desk platform keeping track across all 47 counties safely.</p>
+
+            <!-- Quick Action Command Trigger Hub Grid Matrix -->
+            <div class="flex items-center justify-center gap-3 pt-4">
+                <a href="{% url 'missing:create_missing' %}" class="btn btn-warning rounded-xl text-xs font-bold px-5 shadow-xs text-slate-900">Report Missing Person</a>
+                <a href="{% url 'found:create_found' %}" class="btn btn-active bg-white hover:bg-slate-100 border-slate-200 rounded-xl text-xs font-bold px-5 text-slate-700">Report Someone Found</a>
+            </div>
+        </div>
+
+        <!-- Metric Cards Layout Component Group Box Area -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto">
+            <div class="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs text-center sm:text-left transition-all hover:shadow-soft">
+                <span class="block text-3xl font-black text-primary mb-1">{{ stats.active_missing }}</span>
+                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Missing Forms</h5>
+            </div>
+            <div class="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs text-center sm:text-left transition-all hover:shadow-soft">
+                <span class="block text-3xl font-black text-emerald-600 mb-1">{{ stats.found_reported }}</span>
+                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Unidentified Found</h5>
+            </div>
+            <div class="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs text-center sm:text-left transition-all hover:shadow-soft">
+                <span class="block text-3xl font-black text-purple-600 mb-1">{{ stats.reunited }}</span>
+                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Cases Resolved Successfully</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Realtime Active Incidents Grid Board Workspace -->
+<div class="max-w-6xl mx-auto px-4 lg:px-12 py-12">
+    <div class="mb-6">
+        <h3 class="text-lg font-bold text-slate-900 tracking-tight">Recent Active Missing Inquiries</h3>
+        <p class="text-xs text-slate-400">Latest confirmed missing profiles logged directly within system databases</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {% for case in latest_missing %}
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-soft transition-all duration-300 flex flex-col h-full group">
+            <div class="relative aspect-video bg-slate-100 overflow-hidden border-b border-slate-100">
+                {% if case.photo %}
+                    <img src="{{ case.photo.url }}" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" alt="{{ case.full_name }}" />
+                {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-xs text-slate-400 font-medium tracking-wider bg-slate-100">NO PICTURE ASSET</div>
+                {% endif %}
+                <div class="absolute top-3 left-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-slate-900/80 text-white backdrop-blur-xs">
+                        {{ case.reference_number }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-5 flex flex-col flex-grow space-y-1.5">
+                <h4 class="text-base font-bold text-slate-800 tracking-tight group-hover:text-primary transition-colors line-clamp-1">
+                    {{ case.full_name }}
+                </h4>
+                <p class="text-[11px] font-medium text-slate-400">
+                    📍 Location: <span class="text-slate-600 font-semibold">{{ case.location_details }}{% if case.county %}, {{ case.county }}{% endif %}</span>
+                </p>
+                <p class="text-xs text-slate-500 font-normal line-clamp-2 leading-relaxed pt-1">
+                    {{ case.description }}
+                </p>
+
+            </div>
+
+            <div class="p-3 bg-slate-50 border-t border-slate-100 text-center">
+                <a href="{% url 'missing:missing_detail' case.id %}" class="btn btn-ghost btn-xs text-xs font-bold text-slate-700 hover:bg-slate-200 rounded-xl w-full">
+                    Open Full Case Profile
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-12 text-center">
+            <p class="text-xs font-semibold text-slate-400">No active verified trace files found in database records matching criteria loops.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Map Matrix Visualization Layer Workspace Row Section Component Block -->
+<div class="max-w-6xl mx-auto px-4 lg:px-12 pb-20">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
+        <div class="p-5 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800 tracking-tight">Geographical Spatial Registry Coordinates</h3>
+            <p class="text-xs text-slate-400">Live geo-mapping trace markers index coordinates across regional centers</p>
+        </div>
+        <div id="fmk-local-map" class="w-full h-[360px] bg-slate-100"></div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const map = L.map('fmk-local-map', { scrollWheelZoom: false }).setView([-1.2921, 36.8219], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        fetch('{% url "core:map_markers_api" %}')
+            .then(res => res.json())
+            .then(data => {
+                data.features.forEach(marker => {
+                    const c = marker.geometry.coordinates;
+                    L.marker([c[1], c[0]]).addTo(map)
+                     .bindPopup(`<div class="p-1"><h5 class="font-bold text-xs text-slate-800 my-0">${marker.properties.name}</h5><p class="text-[11px] text-slate-500 my-0.5">${marker.properties.location}</p><a href="${marker.properties.url}" class="text-[11px] font-bold text-primary hover:underline" target="_top">View Folder</a></div>`);
+                });
+            }).catch(() => {});
+    });
+</script>
+
+{% endblock %}

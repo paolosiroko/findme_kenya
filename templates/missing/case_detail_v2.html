@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="bg-slate-50/50 min-h-screen pb-16">
+    <!-- Breadcrumb Header Navigation -->
+    <div class="border-b border-slate-200/60 bg-white px-4 lg:px-12 py-3.5">
+        <div class="max-w-6xl mx-auto flex items-center gap-2 text-xs font-medium text-slate-400">
+            <a href="{% url 'core:home' %}" class="hover:text-primary transition-colors">Home</a>
+            <span>/</span>
+            <a href="{% url 'missing:search_portal' %}" class="hover:text-primary transition-colors">Missing Directory</a>
+            <span>/</span>
+            <span class="text-slate-800 font-semibold">{{ report.full_name }}</span>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 lg:px-12 py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Left Profile Card Asset Pillar -->
+            <div class="lg:col-span-4 space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+                    <div class="aspect-[4/5] bg-slate-100 rounded-xl overflow-hidden relative border border-slate-100">
+                        {% if report.photo %}
+                            <img src="{{ report.photo.url }}" class="w-full h-full object-cover" alt="Portrait - {{ report.full_name }}" />
+                        {% else %}
+                            <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2 font-mono text-xs">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-slate-300"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                                <span>NO IMAGE PROVIDED</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="absolute top-3 left-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-900/90 text-white backdrop-blur-xs tracking-tight shadow-xs">
+                                Ref: {{ report.reference_number }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Incident Hot-Desk Support Panel -->
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 text-center space-y-2">
+                    <h5 class="text-xs font-bold uppercase tracking-wider text-rose-800">Have you seen this person?</h5>
+                    <p class="text-[11px] text-rose-600/90 leading-relaxed font-medium">Please submit a comment tip using the portal form, or call emergency response authorities directly.</p>
+                    <div class="pt-1">
+                        <a href="tel:0722137283" class="btn btn-error btn-xs rounded-lg font-bold text-white px-4 tracking-wide">Call Team Desk</a>
+                    </div>
+                </div>
+
+                <div class="text-right px-2 text-[11px] text-slate-400 font-semibold tracking-wide">
+                    👁️ {{ report.views_count }} views registered
+                </div>
+            </div>
+
+            <!-- Right Descriptive Workspace Stream -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Main Header Registry Box -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2 py-0.5 text-[9px] font-extrabold uppercase bg-rose-600 text-white rounded-sm tracking-wide">ACTIVE TRACE REPORT</span>
+                        {% if report.status == 'Verified' %}
+                        <span class="inline-flex items-center px-2 py-0.5 text-[9px] font-extrabold uppercase bg-sky-500 text-white rounded-sm tracking-wide">🛡️ VERIFIED ENTRY</span>
+                        {% endif %}
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ report.full_name }}</h1>
+
+                    <div class="flex items-center gap-1 text-xs font-semibold text-slate-400">
+                        <span>📍 Regional Target Location:</span>
+                        <span class="text-slate-700 font-bold">{% if report.county %}{{ report.county }}{% else %}Not Specified{% endif %}</span>
+                        {% if report.last_seen_location %}
+                        <span class="text-slate-300 font-normal">|</span>
+                        <span class="text-slate-500 font-medium">{{ report.last_seen_location }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Primary Identity Vectors -->
+                <div class="grid grid-cols-3 gap-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-xs text-center">
+                    <div class="space-y-0.5 border-r border-slate-100">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Age Axis</span>
+                        <span class="text-sm sm:text-base font-extrabold text-slate-800">{{ report.age|default:"--" }} Yrs Old</span>
+                    </div>
+                    <div class="space-y-0.5 border-r border-slate-100">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Biological Gender</span>
+                        <span class="text-sm sm:text-base font-extrabold text-slate-800">{% if report.gender == 'M' %}Male{% elif report.gender == 'F' %}Female{% else %}{{ report.gender|default:"Not Defined" }}{% endif %}</span>
+                    </div>
+                    <div class="space-y-0.5">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Date Missing</span>
+                        <span class="text-sm sm:text-base font-extrabold text-slate-800">{{ report.date_missing|date:"d M Y" }}</span>
+                    </div>
+                </div>
+
+                <!-- Case Narratives & Incident Profiles -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">Physical Description & Circumstances</h4>
+                    <div class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal whitespace-pre-line">
+                        {% if report.physical_description %}
+                            {{ report.physical_description }}
+                        {% else %}
+                            <span class="text-slate-400 italic">No custom baseline physical parameters logged.</span>
+                        {% endif %}
+
+                        {% if report.clothing_description %}
+                        <br><br><strong class="text-slate-800">Clothing description logged:</strong> {{ report.clothing_description }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Sighting Comments Stream Section (FIXED LOOKUP) -->
+                <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 shadow-xs space-y-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 flex items-center justify-between">
+                        <span>📥 Sighting Updates & Comments ({{ leads.count|default:"0" }})</span>
+                        <span class="text-[10px] bg-amber-500 text-slate-950 px-2 py-0.5 rounded-sm font-mono font-bold">PUBLIC LOGS</span>
+                    </h4>
+
+                    {% if leads %}
+                    <div class="space-y-3 max-h-72 overflow-y-auto pr-2">
+                        {% for lead in leads %}
+                        <div class="bg-slate-800/80 rounded-xl p-4 text-xs space-y-2 border border-slate-700/50">
+                            <div class="flex justify-between items-center text-[10px] text-slate-400">
+                                <span class="font-bold text-slate-200">👤 {{ lead.name|default:"Anonymous Contributor" }}</span>
+                                <span class="font-mono">{{ lead.created_at|date:"d M Y H:i" }}</span>
+                            </div>
+                            <!-- Safe lookup targeting only the authenticated database details field -->
+                            <p class="text-slate-300 font-light leading-relaxed whitespace-pre-line">
+                                {{ lead.details|default:"Sighting record log submitted without extra details." }}
+                            </p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-6 text-slate-500 text-xs font-medium">
+                        No localized sighting updates or comments have been recorded for this profile reference yet.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Secure Form Submission Control Interface -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 tracking-tight">Submit a Sighting Update or Comment</h4>
+                        <p class="text-xs text-slate-400">Your tracking data is treated securely. Fields process straight to local coordination hubs.</p>
+                    </div>
+
+                    <form action="{% url 'core:submit_lead' %}" method="POST" class="space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="case_reference" value="{{ report.reference_number }}" />
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="form-control w-full">
+                                <label class="label py-1"><span class="label-text font-bold text-xs text-slate-500">Your Identifier Name (Optional)</span></label>
+                                <input type="text" name="name" placeholder="Anonymous Tipster" class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full" />
+                            </div>
+                            <div class="form-control w-full">
+                                <label class="label py-1"><span class="label-text font-bold text-xs text-slate-500">Contact Number (Optional)</span></label>
+                                <input type="tel" name="phone" placeholder="Optional" class="input input-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full" />
+                            </div>
+                        </div>
+
+                        <div class="form-control w-full">
+                            <label class="label py-1"><span class="label-text font-bold text-xs text-slate-500">Comment Details, Landmark Clues, or Status Updates</span></label>
+                            <textarea name="details" rows="3" required placeholder="Add detailed remarks or sightings information..." class="textarea textarea-bordered border-slate-200 bg-slate-50 focus:bg-white text-xs rounded-xl w-full leading-relaxed"></textarea>
+                        </div>
+
+                        <div class="flex justify-end pt-1">
+                            <button type="submit" class="btn btn-primary rounded-xl px-6 h-10 min-h-[2.5rem] text-xs font-bold uppercase tracking-wider shadow-xs text-white">Publish Sighting Update</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
